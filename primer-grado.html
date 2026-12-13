@@ -108,6 +108,33 @@ main{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14
 .btn.soft{background:#fff;color:var(--ink);border-color:var(--line);font-size:19px}
 .btn[disabled]{background:#E7ECF4;border-color:#CBD4E3;color:#7F8CA8;cursor:default}
 
+/* Armar palabras */
+.slot.sslot{width:auto;min-width:70px;padding:0 8px}
+.found-list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:46px;margin:8px 0}
+.found-list span{font-family:var(--f-read);font-size:21px;padding:4px 12px;border-radius:12px;background:#EAF8EF;border:2px solid var(--ok)}
+.found-list span.pend{color:var(--muted);background:#FBFCFF;border:2px dashed var(--line)}
+.charada{display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(48px,15vw,72px);line-height:1.15}
+.charada b{font-size:34px;color:var(--muted)}
+
+/* Robótica */
+.circ{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;border-radius:16px;background:#F5F8FD}
+.circ text{font-family:var(--f-ui);font-weight:800;text-anchor:middle;pointer-events:none}
+.circ .wire{fill:none;stroke-width:7;stroke-linecap:round;pointer-events:none}
+.circ .term,.circ .sw{cursor:pointer}
+.circ .term.sel .t{stroke:var(--sun);stroke-width:8}
+.circ .glow,.circ .notes{opacity:0}.circ.on .glow,.circ.on .notes{opacity:1}
+.circ.on .glass{fill:#FFD84D}
+.circ .blades{transform-box:fill-box;transform-origin:center}.circ.on .blades{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.circ .lever{transform-origin:325px 142px}.circ .sw.off .lever{transform:rotate(-38deg)}
+.regla{display:inline-block;text-align:left;background:#F2F5FB;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-family:var(--f-read);font-size:clamp(19px,5.4vw,24px);line-height:1.4}
+.regla b{color:var(--red)}.regla i{font-style:normal;color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(var(--g),1fr);gap:4px;width:min(290px,100%);margin:4px auto 8px}
+.cell{aspect-ratio:1;border-radius:12px;background:#EEF3FB;display:grid;place-items:center;font-size:clamp(28px,9vw,40px);line-height:1}
+.cell.bot{background:#FFF4D2;box-shadow:inset 0 0 0 3px #E3A600}
+.prog{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:48px;padding:4px;border-radius:14px;border:3px dashed var(--line);font-size:24px;line-height:1.3}
+.prog span{padding:0 3px;border-radius:8px}.prog span.now{background:var(--sun)}
+
 /* Premio */
 .ov{position:fixed;inset:0;z-index:20;display:flex;padding:14px;background:rgba(35,58,107,.55);overflow:auto}
 .box{margin:auto;width:min(440px,100%);background:#fff;border:5px solid var(--ink);border-radius:26px;padding:14px;text-align:center;animation:pop .3s}
@@ -146,7 +173,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- avances ---------- */
 const KEY='primergrado_luciana_v1';
 const today=()=>new Date().toLocaleDateString('es-AR');
-let S=(()=>{const d={stars:0,lv:{suma:1,resta:1,lectura:1,escritura:1,juego:1,silabas:1},hechas:{},dia:''};try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');return Object.assign(d,s,{lv:Object.assign(d.lv,s.lv||{})})}catch(e){return d}})();
+let S=(()=>{const d={stars:0,lv:{suma:1,resta:1,lectura:1,escritura:1,juego:1,silabas:1,palabras:1,robot:1},hechas:{},dia:''};try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');return Object.assign(d,s,{lv:Object.assign(d.lv,s.lv||{})})}catch(e){return d}})();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---------- voz ---------- */
@@ -212,7 +239,7 @@ const FRASES=[['EL GATO TOMA LECHE','🐱🥛'],['LA VACA COME PASTO','🐄🌱'
 const COSAS=[['flor','flores','🌸',1],['globo','globos','🎈',0],['caramelo','caramelos','🍬',0],['estrella','estrellas','⭐',1],['manzana','manzanas','🍎',1],['pelota','pelotas','⚽',1],['auto','autos','🚗',0],['galletita','galletitas','🍪',1],['lápiz','lápices','✏️',0],['pez','peces','🐟',0],['corazón','corazones','💖',0],['tortuga','tortugas','🐢',1],['banana','bananas','🍌',1],['patito','patitos','🐥',0]];
 const LETRAS=[['SOL','MAR','PAN','OSO'],['LUNA','CASA','GATO','MAMÁ'],['LUCIANA']];
 const NOMBRE_LETRA={J:'jota',H:'hache',A:'a',B:'be',C:'ce',D:'de',E:'e',F:'efe',G:'ge',I:'i',L:'ele',M:'eme',N:'ene',O:'o',P:'pe',R:'erre',S:'ese',T:'te',U:'u',V:'ve',Z:'zeta'};
-const SUBJ={silabas:{t:'Sílabas',p:'Sílabas',e:'🔡',c:'#0E9AA7'},juego:{t:'Empieza con la…',p:'Letras',e:'🔤',c:'#D6336C'},suma:{t:'Sumas',e:'➕',c:'var(--suma)'},resta:{t:'Restas',e:'➖',c:'var(--resta)'},lectura:{t:'Lectura',e:'📖',c:'var(--lect)'},escritura:{t:'Escritura',e:'✏️',c:'var(--escr)'}};
+const SUBJ={silabas:{t:'Sílabas',p:'Sílabas',e:'🔡',c:'#0E9AA7'},palabras:{t:'Armar palabras',p:'Palabras',e:'🧩',c:'#B5489A'},juego:{t:'Empieza con la…',p:'Letras',e:'🔤',c:'#D6336C'},suma:{t:'Sumas',e:'➕',c:'var(--suma)'},resta:{t:'Restas',e:'➖',c:'var(--resta)'},lectura:{t:'Lectura',e:'📖',c:'var(--lect)'},escritura:{t:'Escritura',e:'✏️',c:'var(--escr)'},robot:{t:'Robótica',e:'🤖',c:'#4B5BD7'}};
 const Q={};function nextOf(k,arr){if(!Q[k]||!Q[k].length)Q[k]=shuffle(arr);return Q[k].pop()}
 const plain=w=>w.replace(/-/g,'');
 const syls=w=>w.split('-');
@@ -240,11 +267,15 @@ function mathEx(kind,lv){
   if(Math.random()<.5)ex.story=true;
   return ex;
 }
-function buildRound(subj,n){
+// Juegos de cada nivel, en orden
+const PAL_KINDS=[['juntar','cambiar','fabrica'],['juntar','cambiar','fabrica'],['fabrica','charada','juntar','cambiar'],['desorden','charada','fabrica','juntar'],['fabrica','desorden','charada','desorden']];
+const ROB_KINDS=[['cables','piezas','programa','anda','cables','programa'],['cables','conduce','programa','anda','piezas','programa'],['sensor','cables','programa','conduce','sensor','programa']];
+function buildRound(subj,n,off=0){
   const lv=S.lv[subj],L=[];
   for(let i=0;i<n;i++){
     if(subj==='suma'||subj==='resta')L.push(mathEx(subj,lv));
     else if(subj==='lectura')L.push({kind:(lv===1?['leesil','unir','silaba','falta','leesil','palabra']:lv===2?['leesil','falta','unir','silaba','palabra','frase']:['falta','unir','leesil','silaba','frase','cuento'])[i%6],lv});
+    else if(subj==='palabras'||subj==='robot'){const k=(subj==='robot'?ROB_KINDS:PAL_KINDS)[lv-1];L.push({kind:k[(i+off)%k.length],lv})}
     else if(subj==='juego')L.push({kind:'letra1',lv});
     else if(subj==='silabas')L.push({kind:(lv<3?['combo','oir','armsil']:['armsil','combo','armsil','oir'])[i%(lv<3?3:4)],lv});
     else L.push({kind:i===n-1?'trazo':(lv===3?['ordenar','armar','letra','ordenar','armar']:['armar','letra'])[i%(lv===3?5:2)],lv});
@@ -252,7 +283,7 @@ function buildRound(subj,n){
   return L;
 }
 function buildToday(){
-  const L=[];for(const s of ['silabas','suma','lectura','resta','escritura'])L.push(...buildRound(s,2).map(x=>Object.assign(x,{subj:s})));
+  const L=[];for(const [s,n] of [['silabas',1],['suma',2],['palabras',2],['resta',2],['lectura',1],['robot',1],['escritura',1]])L.push(...buildRound(s,n,rnd(0,5)).map(x=>Object.assign(x,{subj:s})));
   // escritura de la tarea: armar y una letra que falta, el trazo queda para su sección
   return L.map(x=>x.kind==='trazo'?Object.assign(x,{kind:'armar'}):x);
 }
@@ -266,7 +297,7 @@ function home(){
   <div class="head"><img src="luciana-bruja-2.png" alt="Luciana"><div><h1>Primer grado</h1><p>Las tareas de Luciana</p></div></div>
   <div class="subjects">
     <button class="subj today" data-s="today" style="--c:#E3A600"><span class="e">📒</span><span><span class="n">Tarea del día</span><br><span class="lv">${hoy?'¡Ya la hiciste hoy! ✓':'Un poquito de todo'}</span></span></button>
-    ${Object.entries(SUBJ).map(([k,v])=>`<button class="subj${k==='juego'||k==='silabas'?' wide':''}" data-s="${k}" style="--c:${v.c}"><span class="e">${v.e}</span><span class="n">${v.t}</span><span class="lv">Nivel ${'⭐'.repeat(S.lv[k])}</span>${S.hechas[k]?'<span class="check">✓</span>':''}</button>`).join('')}
+    ${Object.entries(SUBJ).map(([k,v])=>`<button class="subj${k==='juego'||k==='robot'?' wide':''}" data-s="${k}" style="--c:${v.c}"><span class="e">${v.e}</span><span class="n">${v.t}</span><span class="lv">Nivel ${'⭐'.repeat(S.lv[k])}</span>${S.hechas[k]?'<span class="check">✓</span>':''}</button>`).join('')}
   </div>`;
   $$('.subj').forEach(b=>b.onclick=()=>{ac();sfx.tap();start(b.dataset.s)});
   lula(hoy?'¡Hola Luciana! Elegí qué querés practicar.':'¡Hola Luciana! ¿Hacemos la tarea del día?');
@@ -276,7 +307,7 @@ function home(){
 /* ---------- una vuelta de tareas ---------- */
 let R=null;
 function start(s){
-  const n=s==='silabas'?[6,7,8,9,10][S.lv[s]-1]:[6,8,10][S.lv[s]-1];
+  const n=s==='silabas'?[6,7,8,9,10][S.lv[s]-1]:s==='palabras'?[6,6,8,8,8][S.lv[s]-1]:s==='robot'?6:[6,8,10][S.lv[s]-1];
   const list=s==='today'?buildToday():buildRound(s,n).map(x=>Object.assign(x,{subj:s}));
   R={s,list,i:0,good:0,stars:0};tok++;show();
 }
@@ -289,7 +320,9 @@ function frame(body){
 }
 function show(){
   const ex=R.list[R.i];ex.tries=0;ex.helped=false;
-  ({suma:mathView,resta:mathView,palabra:readWord,silaba:readSyl,leesil:readSylPic,unir:joinSyl,falta:missingSyl,letra1:letterHunt,combo:sylCombo,oir:sylHear,armsil:sylBuild,frase:readSentence,cuento:readStory,armar:buildWord,ordenar:orderSentence,letra:missingLetter,trazo:traceView})[ex.kind](ex);
+  ({suma:mathView,resta:mathView,palabra:readWord,silaba:readSyl,leesil:readSylPic,unir:joinSyl,falta:missingSyl,letra1:letterHunt,combo:sylCombo,oir:sylHear,armsil:sylBuild,frase:readSentence,cuento:readStory,armar:buildWord,ordenar:orderSentence,letra:missingLetter,trazo:traceView,
+    juntar:wordJoin,desorden:wordMix,cambiar:wordSwap,charada:wordRiddle,fabrica:wordFactory,
+    cables:robWires,anda:robWorks,conduce:robConduct,piezas:robParts,sensor:robSensor,programa:robProgram})[ex.kind](ex);
 }
 // Respuesta correcta: estrella si salió al primer intento y sin ayuda
 async function right(ex,msg){
@@ -308,7 +341,7 @@ function finish(){
   if(s==='today')S.dia=today();
   else{
     S.hechas[s]=(S.hechas[s]||0)+1;
-    const top=s==='silabas'?5:3,len=R.list.length;
+    const top=s==='silabas'||s==='palabras'?5:3,len=R.list.length;
     if(R.good>=len-1&&S.lv[s]<top){S.lv[s]++;up=`¡Subiste al nivel ${S.lv[s]}!`}
     else if(R.good<=Math.floor(len/3)&&S.lv[s]>1){S.lv[s]--}
   }
@@ -534,6 +567,280 @@ function sylBuild(ex){
     wrong(ex,btn,pos?`${p.ans.toLowerCase()} termina con la ${ln(p.second)}.`:`${p.ans.toLowerCase()} empieza con la ${ln(p.first)}.`);
   });
 }
+/* ---------- armar palabras combinando sílabas ---------- */
+const ALLW=[...W1,...W2,...W3].filter(w=>w.includes('-'));
+const ALLS=[...new Set(ALLW.flatMap(syls))];
+const sylTiles=a=>`<div class="tiles">${a.map(t=>`<button class="tile wt" data-s="${t}">${t}</button>`).join('')}</div>`;
+const sylSlots=n=>`<div class="slots">${'<span class="slot sslot"></span>'.repeat(n)}</div>`;
+// Tocar las sílabas en orden hasta completar la palabra
+function sylOrder(ex,w,firstTip){
+  const parts=syls(w),slots=$$('.slot');let pos=0;
+  $$('.tile').forEach(btn=>btn.onclick=()=>{
+    if(pos<parts.length&&btn.dataset.s===parts[pos]){sfx.tap();btn.classList.add('used');slots[pos].textContent=parts[pos];slots[pos].classList.add('on');pos++;
+      if(pos===parts.length){if($('#pic'))$('#pic').textContent=PIC[plain(w)];return right(ex,`¡Sí! ${parts.join(', ').toLowerCase()}: ${spoken(w)}.`)}
+      hush();say(parts[pos-1],.8);return}
+    wrong(ex,btn,pos?`Ya tenés ${parts.slice(0,pos).join('').toLowerCase()}. ¿Qué sílaba sigue?`:firstTip);
+  });
+}
+function wordJoin(ex){
+  const pool=[ALLW.filter(w=>W1.includes(w)),ALLW.filter(w=>W2.includes(w)),ALLW.filter(w=>!W1.includes(w)),ALLW.filter(w=>syls(w).length>2)][ex.lv-1];
+  const w=nextOf('pj'+ex.lv,pool),parts=syls(w),extra=shuffle(ALLS.filter(x=>!parts.some(p=>bare(p)===bare(x)))).slice(0,ex.lv>2?3:2);
+  frame(`<p class="ask">Juntá las sílabas y formá la palabra</p><div class="pic">${PIC[plain(w)]}</div>${sylSlots(parts.length)}
+    <button class="help" id="hint">🔊 Escuchar</button>${sylTiles(shuffle([...parts,...extra]))}`);
+  lula(`Formá la palabra ${spoken(w)}. ¡Ojo, sobran sílabas!`);
+  $('#hint').onclick=()=>{hush();say(parts.join('... '),.7)};
+  sylOrder(ex,w,'¿Con qué sílaba empieza?');
+}
+// Sílabas mezcladas, sin dibujo: hay que descubrir la palabra
+function wordMix(ex){
+  const w=nextOf('pd',ALLW.filter(w=>syls(w).length>2)),parts=syls(w);
+  let mix;do mix=shuffle(parts);while(mix.join()===parts.join());
+  frame(`<p class="ask">¡Se mezclaron las sílabas! ¿Qué palabra es?</p><div class="pic" id="pic">❓</div>${sylSlots(parts.length)}
+    <button class="help" id="hint">💡 Ayuda</button>${sylTiles(mix)}`);
+  lula('¡Se mezclaron las sílabas! Leelas y ordenalas para descubrir la palabra.');
+  $('#hint').onclick=()=>{ex.helped=true;$('#pic').textContent=PIC[plain(w)];lula(`Es ${spoken(w)}.`)};
+  sylOrder(ex,w,'Probá empezar con otra sílaba.');
+}
+// Cambiar una sola sílaba para que se transforme en otra palabra (CASA → CAMA)
+const SWAPS=ALLW.flatMap(a=>ALLW.filter(b=>{const x=syls(a),y=syls(b);return a!==b&&x.length===y.length&&x.filter((s,k)=>s!==y[k]).length===1}).map(b=>[a,b]));
+function wordSwap(ex){
+  const [a,b]=nextOf('pc',SWAPS),x=syls(a),y=syls(b),k=x.findIndex((s,i)=>s!==y[i]),c=y[k];
+  const others=ALLS.filter(s=>bare(s)!==bare(c)&&s!==x[k]),near=shuffle(others.filter(s=>s[0]===c[0])),far=shuffle(others.filter(s=>s[0]!==c[0]));
+  const opts=shuffle([c,...(ex.lv>1?[...near,...far]:far).slice(0,2)]);
+  frame(`<p class="ask">Cambiá una sílaba y transformá la palabra</p>
+    <div class="charada"><span>${PIC[plain(a)]}</span><b>➜</b><span>${PIC[plain(b)]}</span></div>
+    <div class="word" style="font-size:clamp(32px,9vw,44px);opacity:.6">${wordHtml(a)}</div>
+    <div class="word">${y.map((p,i)=>i===k?'<span><b class="gap" id="gap">__</b></span>':`<span>${p}</span>`).join('')}</div>
+    <div class="opts">${opts.map(o=>`<button class="opt syl" data-s="${o}">${o}</button>`).join('')}</div>`);
+  lula(`Dice ${spoken(a)}. ¿Qué sílaba ponemos para que diga ${spoken(b)}?`);
+  $$('.opt').forEach(btn=>btn.onclick=()=>{
+    if(btn.dataset.s===c){btn.classList.add('good');$('#gap').textContent=c;return right(ex,`¡Sí! ${spoken(a)} se transformó en ${spoken(b)}.`)}
+    wrong(ex,btn,`Escuchá: ${y.join('... ').toLowerCase()}.`);
+  });
+}
+// Charada: la primera sílaba de cada dibujo forma una palabra (CAma + SApo = CASA)
+const startsW=(s,w)=>ALLW.filter(x=>x!==w&&syls(x)[0]===s);
+const RIDDLES=ALLW.filter(w=>syls(w).every(s=>startsW(s,w).length));
+function wordRiddle(ex){
+  const w=nextOf('ph',RIDDLES),parts=syls(w),clues=[];
+  for(const s of parts){const c=startsW(s,w),free=c.filter(x=>!clues.includes(x));clues.push(pick(free.length?free:c))}
+  const rest=shuffle(ALLW.filter(x=>x!==w&&syls(x).length===parts.length)),near=rest.filter(x=>syls(x).some((s,k)=>s===parts[k]));
+  const opts=shuffle([w,...[...new Set([...near,...rest])].slice(0,2)]);
+  frame(`<p class="ask">Juntá la primera sílaba de cada dibujo</p>
+    <div class="charada">${clues.map(c=>`<span>${PIC[plain(c)]}</span>`).join('<b>+</b>')}</div>
+    <div class="word" id="clue" hidden>${parts.map(p=>`<span>${p}</span>`).join('')}</div>
+    <button class="help" id="hint">💡 Ayuda</button>
+    <div class="opts col">${opts.map(o=>`<button class="opt txt" data-w="${o}">${plain(o)}</button>`).join('')}</div>`);
+  lula(`${clues.map(spoken).join(', ')}. Juntá la primera sílaba de cada uno. ¿Qué palabra se forma?`);
+  const tip=clues.map((c,k)=>`${spoken(c)} empieza con ${parts[k].toLowerCase()}`).join('. ')+'.';
+  $('#hint').onclick=()=>{ex.helped=true;lula(tip)};
+  $$('.opt').forEach(btn=>btn.onclick=()=>{
+    if(btn.dataset.w===w){btn.classList.add('good');$('#clue').hidden=false;return right(ex,`¡Sí! ${parts.join(', ').toLowerCase()}: ${spoken(w)}.`)}
+    wrong(ex,btn,tip);
+  });
+}
+// Fábrica de palabras: con las mismas sílabas, formar varias palabras distintas (las sílabas se pueden repetir)
+const FAB4=[
+  ['CA SA PA TO','CASA CAPA SACA PASA PATO PACA TOCA TOPA TOSA PAPA'],
+  ['MA NO PE LO','MANO MALO PELO LOMA MAMÁ PENO'],
+  ['LU NA PA LA','LUNA LUPA PALA LANA PAPA NANA PANA'],
+  ['GA TO PA LO','GATO PATO PALO PAGA TOPA TOGA PAPA'],
+  ['SO PA MA TA','SOPA MAPA MATA PATA TAPA PASO PAPA MAMÁ TATA SOMA'],
+  ['BO TA LA PI','BOTA BOLA LATA PILA TALA PITA TATA'],
+  ['MO TO NO CA','MONO MOTO TOCA TOMO TONO NOTO CANO MOCA'],
+  ['RO SA CO PA','ROSA ROPA COPA SACO PASA COSA PARO COCO CORO PAPA']];
+const FAB6=[
+  ['CA SA MA PA TO RO','CASA CAMA MASA MAPA PATO ROCA ROPA ROSA ROTO ROMA CARO PARO MATO TOCA TOMA TOPA TOSA SACA CAPA PASA PACA TORO MAMÁ PAPA'],
+  ['PE LO SO MA RA TA','PELO PESO PERA LOMA MALO MATA RAMA RATA RASO RALO TARA SOLO SOMA LORA SOTA TATA MAMÁ'],
+  ['BO CA TA LA VA NA','BOCA BOTA BOLA CANA CALA CATA CAVA TALA LATA LANA LACA LAVA VACA VANA NATA NANA TATA'],
+  ['LU NA CHE LE PE CO','LUNA LUCHE LECHE COCHE PENA COCO COLE PECO CHECO COPE PELE'],
+  ['PI NO SO DA DO TO','PINO PISO PITO PIDO PIDA DADO DADA DATO SODA TODO TODA TONO NOTO NODO SOSO TOSO'],
+  ['MO NO MI NA TO GA','MONO MONA MOTO MINA MITO MIMO MIGA GATO GANA GANO TONO TOGA TOMO NOTO NANA GAMO']];
+const FAB3=[
+  ['PA LO MA TE TO ZA','PALOMA ZAPATO TOMATE PALOTE',3],
+  ['CA MI SA BE ZA RO','CAMISA CABEZA CASACA',2],
+  ['PE LO TA CO NE JO','PELOTA CONEJO',2],
+  ['BA NA CO ME TA CA','BANANA COMETA',2],
+  ['HE LA DO VE RO CO','HELADO VELADO COLADO',2]];
+const bare=w=>w.normalize('NFD').replace(/́/g,'').normalize('NFC');
+function wordFactory(ex){
+  const [key,bank]=ex.lv<3?['pf1',FAB4]:ex.lv<5?['pf2',FAB6]:['pf3',FAB3],[ss,ws,g]=nextOf(key,bank);
+  const goal=g||[2,3,3,4][ex.lv-1],n=g?3:2,words=ws.split(' '),found=[];let cur=[],miss=0;
+  frame(`<p class="ask">🏭 Fábrica: formá ${goal} palabras</p>${sylSlots(n)}
+    <div class="found-list" id="fl"></div>${sylTiles(shuffle(ss.split(' ')))}
+    <div style="margin-top:8px"><button class="help" id="del">⌫ Borrar</button> <button class="help" id="hint">💡 Ayuda</button></div>`);
+  const slots=$$('.slot');
+  const paint=()=>{slots.forEach((s,k)=>{s.textContent=cur[k]||'';s.classList.toggle('on',k<cur.length)});
+    $('#fl').innerHTML=Array.from({length:goal},(_,k)=>found[k]?`<span>${PIC[found[k]]||'⭐'} ${found[k]}</span>`:'<span class="pend">?</span>').join('')};
+  paint();lula(`Combiná las sílabas y formá ${goal} palabras distintas. Podés repetir sílabas.`);
+  $('#del').onclick=()=>{sfx.tap();cur=cur.length===n?[]:cur.slice(0,-1);paint()};
+  $('#hint').onclick=()=>{ex.helped=true;const w=words.find(x=>!found.includes(x));if(w)lula(`Probá formar ${w.toLowerCase()}.`)};
+  $$('.tile').forEach(btn=>btn.onclick=()=>{
+    if(found.length===goal)return;
+    if(cur.length===n)cur=[];
+    sfx.tap();cur.push(btn.dataset.s);paint();
+    if(cur.length<n){hush();say(btn.dataset.s,.8);return}
+    const txt=cur.join(''),w=words.find(x=>bare(x)===txt);
+    if(w&&found.includes(w)){lula(`${w.toLowerCase()} ya la formaste. ¡Buscá otra!`);return}
+    if(w){found.push(w);paint();
+      if(found.length===goal)return right(ex,`¡Qué fábrica! Formaste ${found.map(x=>x.toLowerCase()).join(', ')}.`);
+      sfx.ok();lula(`¡Sí! ${w.toLowerCase()}. ${goal-found.length===1?'Falta una':`Faltan ${goal-found.length}`}.`);return}
+    // Probar es parte del juego: recién después de varios intentos cuenta como error
+    if(++miss>4)ex.tries=1;
+    sfx.no();lula(`${txt.toLowerCase()}… esa no está en mi lista. ¡Probá otra combinación!`);
+  });
+}
+
+/* ---------- robótica ---------- */
+const LOADS={foco:{n:'el foquito',on:'se prendió el foquito'},motor:{n:'el ventilador',on:'el motor hace girar el ventilador'},chicharra:{n:'la chicharra',on:'la chicharra hace ruido'}};
+// Dibujo del circuito: pila abajo, aparato arriba, interruptor a la derecha (si hay)
+const TP=flip=>({pn:[92,190],pp:[268,190],ln:flip?[236,104]:[124,104],lp:flip?[124,104]:[236,104],sa:[325,142],sb:[325,78]});
+const TN={pn:'pila menos',pp:'pila más',ln:'aparato menos',lp:'aparato más',sa:'interruptor abajo',sb:'interruptor arriba'};
+function wireGeo(p,q,k=.4){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,cx=mx+(mx-180)*k,cy=my+(my-140)*.2;return {d:`M${p} Q${cx} ${cy} ${q}`,m:[(mx+cx)/2,(my+cy)/2]}}
+function circ({load='foco',sw=false,swOn=false,flip=false,wires=[],cut=-1,gap='✂️',nopila=false,on=false}){
+  const P=TP(flip);
+  const art={foco:`<circle class="glow" cx="180" cy="48" r="46" fill="#FFF0A8"/><circle class="glass" cx="180" cy="48" r="29" fill="#fff" stroke="#233A6B" stroke-width="4"/><path d="M170 60l5-14 5 10 5-10 5 14" fill="none" stroke="#E8762C" stroke-width="3"/><rect x="168" y="76" width="24" height="18" rx="4" fill="#9AA7C2"/>`,
+    motor:`<rect x="160" y="72" width="40" height="24" rx="6" fill="#9AA7C2"/><g class="blades"><circle cx="180" cy="46" r="36" fill="none"/><ellipse cx="180" cy="28" rx="9" ry="18" fill="#2D7DD2"/><ellipse cx="180" cy="64" rx="9" ry="18" fill="#2D7DD2"/><ellipse cx="162" cy="46" rx="18" ry="9" fill="#E5405E"/><ellipse cx="198" cy="46" rx="18" ry="9" fill="#E5405E"/></g><circle cx="180" cy="46" r="6" fill="#233A6B"/>`,
+    chicharra:`<rect x="156" y="84" width="48" height="12" rx="4" fill="#9AA7C2"/><circle cx="180" cy="54" r="32" fill="#233A6B"/><circle cx="180" cy="54" r="9" fill="#F5F8FD"/><text class="notes" x="236" y="46" font-size="32">🎵</text><text class="notes" x="122" y="46" font-size="32">🎶</text>`}[load];
+  const W=wires.map(([a,b],i)=>{const g=wireGeo(P[a],P[b],sw?.4:1),col=[a,b].some(x=>x==='pn'||x==='ln')?'#3C4660':'#E5405E',c=i===cut;
+    return `<path class="wire" d="${g.d}" stroke="${col}" ${c?'pathLength="100" style="stroke-dasharray:30 40 30 100;stroke-linecap:butt"':''}/>${c?`<text x="${g.m[0]}" y="${g.m[1]+10}" font-size="28">${gap}</text>`:''}`}).join('');
+  const term=(k,s,c)=>{const [x,y]=P[k];return `<g class="term" data-t="${k}" role="button" aria-label="${TN[k]}"><circle cx="${x}" cy="${y}" r="27" fill="transparent"/><circle class="t" cx="${x}" cy="${y}" r="16" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+8}" font-size="24" fill="#fff">${s}</text></g>`};
+  return `<svg class="circ${on?' on':''}" viewBox="0 0 360 226" aria-label="Circuito">
+    <path d="M${P.ln} L180 90 L${P.lp}" fill="none" stroke="#9AA7C2" stroke-width="5"/>${art}
+    ${nopila?'<rect x="112" y="168" width="136" height="44" rx="8" fill="none" stroke="#9AA7C2" stroke-width="3" stroke-dasharray="7 7"/>':'<rect x="112" y="168" width="70" height="44" rx="8" fill="#3C4660"/><rect x="174" y="168" width="68" height="44" rx="8" fill="#FFC83D"/><rect x="241" y="180" width="8" height="20" fill="#9AA7C2"/><text x="178" y="198" font-size="20">⚡</text>'}
+    ${sw?`<g class="sw${swOn?'':' off'}"><rect x="303" y="56" width="44" height="108" rx="12" fill="#fff" stroke="#9AA7C2" stroke-width="3"/><path class="lever" d="M325 142L325 82" stroke="#2BA35C" stroke-width="9" stroke-linecap="round"/></g>`:''}
+    ${W}${term('pn','−','#3C4660')+term('pp','+','#E5405E')+term('ln','−','#3C4660')+term('lp','+','#E5405E')}${sw?term('sa','','#2BA35C')+term('sb','','#2BA35C'):''}</svg>`;
+}
+// Conectar los cables tocando un punto y después otro
+function robWires(ex){
+  const load=nextOf('rl'+ex.lv,ex.lv===1?['foco','foco','motor']:['foco','motor','chicharra']),sw=ex.lv>1,flip=sw&&Math.random()<.5,L=LOADS[load],need=sw?3:2;
+  const wires=[];let sel=null,done=false,ready=false;
+  frame(`<p class="ask">Conectá los cables para que funcione ${L.n}</p><div id="cz"></div><button class="help" id="hint">💡 Ayuda</button>`);
+  // Puntos unidos entre sí (el interruptor deja pasar de un lado al otro)
+  const net=(s,ws)=>{const set=new Set([s]),e=[...ws,['sa','sb']];let g=true;while(g){g=false;for(const [a,b] of e)if(set.has(a)!==set.has(b)){set.add(a);set.add(b);g=true}}return set};
+  const check=(a,b)=>{
+    if(a[0]===b[0])return a[0]==='p'?'Si unís el más y el menos de la pila con un cable, se calienta y se gasta. ¡Eso no se hace!':'El cable tiene que ir de una pieza a otra.';
+    if(wires.some(w=>w.includes(a)||w.includes(b)))return 'Ese punto ya tiene su cable. Buscá uno libre.';
+    const ws=[...wires,[a,b]],pp=net('pp',ws),pn=net('pn',ws);
+    if(pp.has('pn'))return 'Falta que la electricidad pase por el aparato.';
+    if(pp.has('ln')||pn.has('lp'))return `${load==='motor'?'Así giraría al revés. ':''}El más va con el más y el menos va con el menos.`;
+    if(pp.has('lp')&&pn.has('ln')&&ws.length<need)return 'El interruptor quedó afuera. El cable tiene que pasar por él.';
+    return ''};
+  const fire=()=>{if(done)return;done=true;$('#cz').innerHTML=circ({load,sw,flip,wires,swOn:true,on:true});right(ex,`¡Genial! La electricidad da toda la vuelta y ${L.on}.`)};
+  const draw=()=>{
+    $('#cz').innerHTML=circ({load,sw,flip,wires});
+    if(ready){[$('.sw'),...$$('.term')].forEach(x=>{if(!x.dataset.t||x.dataset.t[0]==='s')x.onclick=fire});return}
+    $$('.term').forEach(g=>g.onclick=()=>{
+      const k=g.dataset.t;
+      if(!sel){sel=k;sfx.tap();g.classList.add('sel');return}
+      if(sel===k){sel=null;g.classList.remove('sel');return}
+      const a=sel,err=check(a,k);sel=null;
+      if(err){draw();wrong(ex,null,err);return}
+      wires.push([a,k]);sfx.tap();
+      if(wires.length===need&&!sw)return fire();
+      ready=wires.length===need;draw();
+      if(ready)lula('¡Bien conectado! Ahora tocá el interruptor verde para prenderlo.');
+    })};
+  draw();
+  $('#hint').onclick=()=>{ex.helped=true;lula(sw?'De la pila al interruptor, del interruptor al aparato, y del aparato de vuelta a la pila. El más con el más y el menos con el menos.':'Un cable une el más de la pila con el más del aparato. El otro une el menos con el menos.')};
+  lula(`Tocá un punto y después otro para poner un cable. Hacé funcionar ${L.n}${sw?', pasando por el interruptor':''}.`);
+}
+// Mirar un circuito y decir si funciona
+function robWorks(ex){
+  const sw=ex.lv>1,load=sw?pick(['foco','chicharra','motor']):'foco',L=LOADS[load];
+  const v=nextOf('ra'+ex.lv,sw?['ok','ok','cortado','abierto','abierto','sinpila']:['ok','ok','cortado','alreves','sinpila']),alr=v==='alreves';
+  // Al revés: el foquito está dado vuelta y los cables unen + con −
+  const wires=sw?[['pp','sa'],['sb','lp'],['pn','ln']]:alr?[['pp','ln'],['pn','lp']]:[['pp','lp'],['pn','ln']];
+  const svg=circ({load,sw,swOn:v!=='abierto',flip:alr,wires,cut:v==='cortado'?rnd(0,1)*(sw?2:1):-1,nopila:v==='sinpila'});
+  const why={ok:`La electricidad da toda la vuelta y ${L.on}.`,cortado:'Hay un cable cortado y la electricidad no puede pasar.',abierto:'El interruptor está abierto y la electricidad no puede pasar.',sinpila:'Falta la pila, que es la que da la energía.',alreves:'El foquito está al revés: el más tiene que ir con el más.'}[v];
+  frame(`<p class="ask">¿Funciona ${L.n}?</p><div id="cz">${svg}</div>
+    <div class="opts" style="grid-template-columns:1fr 1fr"><button class="opt syl" data-v="1">👍 SÍ</button><button class="opt syl" data-v="0">👎 NO</button></div>`);
+  lula(`Mirá bien el circuito. ¿Va a funcionar ${L.n}?`);
+  $$('.opt').forEach(btn=>btn.onclick=()=>{
+    if((btn.dataset.v==='1')===(v==='ok')){btn.classList.add('good');if(v==='ok')$('.circ').classList.add('on');return right(ex,`¡Muy bien! ${why}`)}
+    wrong(ex,btn,'Seguí los cables con el dedo, desde la pila y hasta volver a la pila.');
+  });
+}
+// Qué cosas dejan pasar la electricidad
+const COND=[['🔑','la llave'],['🥄','la cuchara de metal'],['🪙','la moneda'],['📎','el clip'],['🔩','el tornillo']];
+const AISL=[['🧦','la media'],['🧸','el peluche'],['🪵','la madera'],['🎈','el globo'],['📄','el papel'],['🧶','la lana'],['👟','la zapatilla']];
+function robConduct(ex){
+  const c=nextOf('rc',COND),opts=shuffle([c,...shuffle(AISL).slice(0,2)]),base={wires:[['pp','lp'],['pn','ln']],cut:0};
+  frame(`<p class="ask">¿Con qué cosa se prende el foquito?</p><div id="cz">${circ({...base,gap:'❓'})}</div>
+    <div class="opts">${opts.map(([e,n])=>`<button class="opt pic3" data-n="${n}" aria-label="${n}">${e}</button>`).join('')}</div>`);
+  lula('Falta un pedacito de cable. ¿Qué cosa ponemos para que pase la electricidad?');
+  $$('.opt').forEach(btn=>btn.onclick=()=>{
+    const n=btn.dataset.n,N=n[0].toUpperCase()+n.slice(1);
+    if(n===c[1]){btn.classList.add('good');$('#cz').innerHTML=circ({...base,gap:c[0],on:true});return right(ex,`¡Sí! ${N} es de metal y deja pasar la electricidad.`)}
+    wrong(ex,btn,`${N} no deja pasar la electricidad. Buscá algo de metal.`);
+  });
+}
+// Para qué sirve cada pieza
+const PZ={pila:'🔋 La pila',foco:'💡 El foquito',cable:'➰ El cable',motor:'⚙️ El motor',inter:'🔘 El interruptor',chich:'🔊 La chicharra',sensor:'👀 El sensor',plaq:'🧠 La plaqueta'};
+const PIEZAS=[[['¿Qué pieza da la energía?','pila',['foco','cable']],['¿Qué pieza da luz?','foco',['pila','motor']],['¿Por dónde viaja la electricidad?','cable',['foco','chich']],['¿Qué pieza hace girar las ruedas?','motor',['foco','pila']],['¿Qué pieza hace ruido?','chich',['cable','pila']],['¿Qué pieza se gasta y hay que cambiar?','pila',['cable','inter']]],
+  [['¿Qué pieza prende y apaga?','inter',['pila','cable']],['¿Con qué pieza el robot mueve las ruedas?','motor',['sensor','foco']],['¿Con qué pieza el robot se da cuenta de que hay una pared?','sensor',['motor','pila']],['¿Qué pieza da las órdenes, como un cerebro?','plaq',['motor','foco']],['¿Qué le da energía al robot, como a vos la comida?','pila',['sensor','chich']]]];
+function robParts(ex){
+  const [q,a,bad]=nextOf('rp'+ex.lv,PIEZAS[Math.min(ex.lv,2)-1]),opts=shuffle([a,...bad]);
+  frame(`<div class="pic">🤖</div><p class="ask">${q}</p><div class="opts col">${opts.map(o=>`<button class="opt txt" data-o="${o}">${PZ[o]}</button>`).join('')}</div>`);
+  lula(q);
+  const nm=o=>PZ[o].replace(/^\S+ /,'').toLowerCase();
+  $$('.opt').forEach(btn=>btn.onclick=()=>{
+    if(btn.dataset.o===a){btn.classList.add('good');return right(ex,a==='pila'?'¡Sí! Es la pila. Y acordate: jugamos con pilas, nunca con el enchufe.':`¡Sí! Es ${nm(a)}.`)}
+    wrong(ex,btn,`No es ${nm(btn.dataset.o)}. ${q}`);
+  });
+}
+// Si pasa esto, entonces hace aquello
+const REGLAS=[['está oscuro','Prende la luz','Apaga la luz',['🌙','Es de noche y está oscuro'],['☀️','Es de día y hay sol']],['hay una pared','Dobla','Sigue derecho',['🧱','Hay una pared adelante'],['🛣️','El camino está libre']],['hace calor','Prende el ventilador','Apaga el ventilador',['🥵','Hace mucho calor'],['🥶','Hace mucho frío']],['llueve','Abre el paraguas','Cierra el paraguas',['🌧️','Está lloviendo'],['☀️','No llueve']],['la planta está seca','Le da agua','Espera',['🥀','La planta está seca'],['🪴','La planta ya tiene agua']]];
+function robSensor(ex){
+  const [c,si,no,A,B]=nextOf('rs',REGLAS),yes=Math.random()<.5,[e,txt]=yes?A:B,ans=yes?si:no;
+  frame(`<p class="ask">🤖 El robot sigue esta regla</p><div class="regla"><b>SI</b> ${c}: <i>${si.toLowerCase()}</i><br><b>SI NO</b>: <i>${no.toLowerCase()}</i></div>
+    <div class="pic">${e}</div><p class="preg">${txt}. ¿Qué hace el robot?</p>
+    <div class="opts col">${shuffle([si,no]).map(o=>`<button class="opt txt" data-o="${o}">${o}</button>`).join('')}</div>`);
+  lula(`Si ${c}, el robot ${si.toLowerCase()}. Si no, ${no.toLowerCase()}. ${txt}. ¿Qué hace el robot?`);
+  $$('.opt').forEach(btn=>btn.onclick=()=>{
+    if(btn.dataset.o===ans){btn.classList.add('good');return right(ex,`¡Sí! Su sensor le avisó, y el robot ${ans.toLowerCase()}.`)}
+    wrong(ex,btn,`Fijate en el dibujo: ${txt.toLowerCase()}. Leé la regla otra vez.`);
+  });
+}
+// Programar al robot con flechas
+const DIRS={U:[-1,0,'⬆️','arriba'],D:[1,0,'⬇️','abajo'],L:[0,-1,'⬅️','izquierda'],R:[0,1,'➡️','derecha']};
+function robProgram(ex){
+  const g=ex.lv===1?3:4,key=(r,c)=>r*g+c,MAX=12;let walls,s,goal,bat,sol;
+  const step=(p,d)=>{const r=Math.floor(p/g)+DIRS[d][0],c=p%g+DIRS[d][1];return r<0||c<0||r>=g||c>=g||walls.has(key(r,c))?-1:key(r,c)};
+  const path=(a,b)=>{const q=[[a,[]]],seen=new Set([a]);while(q.length){const [p,w]=q.shift();if(p===b)return w;for(const d in DIRS){const n=step(p,d);if(n>=0&&!seen.has(n)){seen.add(n);q.push([n,[...w,d]])}}}return null};
+  // Tableros al azar, siempre con solución
+  do{const cs=shuffle([...Array(g*g).keys()]);s=cs[0];goal=cs[1];bat=ex.lv===3?cs[2]:-1;walls=new Set(cs.slice(3,3+[1,4,4][ex.lv-1]));
+    const a=path(s,bat<0?goal:bat),b=bat<0?[]:path(bat,goal);sol=a&&b?[...a,...b]:null;
+  }while(!sol||sol.length<[2,4,4][ex.lv-1]||sol.length>[4,6,8][ex.lv-1]);
+  let prog=[],run=false;
+  frame(`<p class="ask">${bat<0?'Llevá el robot a su casa 🏠':'Buscá la pila 🔋 y después andá a casa 🏠'}</p><div class="grid" id="gr" style="--g:${g}"></div>
+    <div class="prog" id="pg"></div>
+    <div class="tiles">${['L','U','D','R'].map(d=>`<button class="tile" data-d="${d}" aria-label="${DIRS[d][3]}">${DIRS[d][2]}</button>`).join('')}</div>
+    <div class="row"><button class="btn soft" id="del">⌫ Borrar</button><button class="btn" id="go">▶ ¡Dale!</button></div>
+    <button class="help" id="hint" style="margin-top:10px">💡 Ayuda</button>`);
+  const grid=(p,got)=>{$('#gr').innerHTML=[...Array(g*g).keys()].map(k=>`<div class="cell${k===p?' bot':''}">${k===p?'🤖':walls.has(k)?'🧱':k===goal?'🏠':k===bat&&!got?'🔋':''}</div>`).join('')};
+  const pp=(now=-1)=>{$('#pg').innerHTML=prog.map((d,k)=>`<span class="${k===now?'now':''}">${DIRS[d][2]}</span>`).join('')};
+  grid(s,false);
+  $$('.tile').forEach(b=>b.onclick=()=>{if(run||prog.length>=MAX)return;sfx.tap();prog.push(b.dataset.d);pp()});
+  $('#del').onclick=()=>{if(run)return;sfx.tap();prog.pop();pp()};
+  $('#hint').onclick=()=>{if(run)return;ex.helped=true;lula(`Un camino es: ${sol.map(d=>DIRS[d][3]).join(', ')}.`)};
+  $('#go').onclick=async()=>{
+    if(run)return;if(!prog.length){lula('Primero poné las flechas, en orden.');return}
+    run=true;hush();const t=tok;let p=s,got=bat<0,err='';
+    for(let k=0;k<prog.length;k++){
+      pp(k);await wait(420);if(t!==tok)return;
+      const n=step(p,prog[k]);if(n<0){err='¡Pum! El robot se chocó. Mirá en qué flecha fue.';break}
+      p=n;if(p===bat)got=true;sfx.tap();grid(p,got);
+      if(p===goal&&got){right(ex,`¡Programaste al robot! ${bat<0?'Llegó':'Juntó la pila y llegó'} a su casa.`);return}
+    }
+    if(!err)err=p===goal?'Llegó a casa, pero se olvidó la pila.':'El robot no llegó a su casa. Revisá las flechas.';
+    wrong(ex,null,err);await wait(1200);if(t!==tok)return;
+    grid(s,false);pp();run=false;
+  };
+  lula(`Poné las flechas en orden y tocá dale. ${bat<0?'El robot tiene que llegar a su casa':'El robot tiene que juntar la pila y después ir a su casa'}, sin chocar.`);
+}
+
+/* ---------- oraciones y cuentos ---------- */
 function readSentence(ex){
   const f=nextOf('frase',FRASES);
   const opts=shuffle([f,...shuffle(FRASES.filter(x=>x!==f)).slice(0,2)]);
