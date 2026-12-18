@@ -311,6 +311,7 @@ function home(){
   <div class="subjects">
     <button class="subj today" data-s="today" style="--c:#E3A600"><span class="e">📒</span><span><span class="n">Tarea del día</span><br><span class="lv">${hoy?'¡Ya la hiciste hoy! ✓':'Un poquito de todo'}</span></span></button>
     ${Object.entries(SUBJ).map(([k,v])=>`<button class="subj${k==='juego'||k==='robot'||k==='abc'?' wide':''}" data-s="${k}" style="--c:${v.c}"><span class="e">${v.e}</span><span class="n">${v.t}</span><span class="lv">Nivel ${'⭐'.repeat(S.lv[k])}</span>${S.hechas[k]?'<span class="check">✓</span>':''}</button>`).join('')}
+    <a class="subj wide" href="familias.html" style="--c:#7A2463;text-decoration:none;color:inherit"><span class="e">👨‍👩‍👧</span><span class="n">Familias de palabras</span></a>
   </div>`;
   $$('.subj').forEach(b=>b.onclick=()=>{ac();sfx.tap();b.dataset.s==='abc'?abcBoard():start(b.dataset.s)});
   lula(hoy?'¡Hola Luciana! Elegí qué querés practicar.':'¡Hola Luciana! ¿Hacemos la tarea del día?');

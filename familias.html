@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Familias de palabras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#233A6B;--muted:#5E6F94;--paper:#FFFDF6;--rule:#D6E4F7;--margin:#F4A9B8;--red:#E5405E;--blue:#2563EB;--sun:#FFC83D;--ok:#17924F;--line:#D4DCEB;--fam:#B5489A;
+  --f-ui:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--f-read:"Andika","Century Gothic",sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100dvh;color:var(--ink);font-family:var(--f-ui);font-weight:800;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  background:linear-gradient(90deg,transparent 22px,var(--margin) 22px 25px,transparent 25px),repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px),var(--paper)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+main{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14px 128px 34px}
+.top{display:flex;align-items:center;gap:8px;min-height:48px}
+.top .sp{flex:1}
+.pill{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:46px;min-width:46px;padding:0 12px;border-radius:999px;background:#fff;border:3px solid var(--line);font-size:19px;text-decoration:none;color:inherit}
+.dots{display:flex;gap:5px}
+.dots i{width:13px;height:13px;border-radius:50%;background:#E3E8F2;border:2px solid var(--line)}
+.dots i.ok{background:var(--sun);border-color:#D9A100}
+.dots i.now{background:#fff;border-color:var(--ink)}
+.card{background:#fff;border:3px solid var(--line);border-radius:24px;padding:12px;text-align:center;margin-top:8px}
+.ask{font-family:var(--f-read);font-weight:700;font-size:clamp(20px,5.6vw,26px);line-height:1.2;margin:2px 0 6px}
+.fam{display:inline-block;margin:0 0 10px;padding:2px 26px;border-radius:18px;background:#FBEAF4;border:3px solid var(--fam);color:#7A2463;font-family:var(--f-read);font-weight:700;font-size:clamp(34px,10vw,46px);line-height:1.2;letter-spacing:.04em}
+.fam.frase{font-size:clamp(22px,6.4vw,30px);letter-spacing:0}
+
+/* Tablero: palabras a la izquierda, dibujos a la derecha, líneas en el medio */
+.board{position:relative;display:flex;gap:clamp(34px,11vw,60px);align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+.col.w{flex:1;min-width:0}
+.col.p{flex:none;width:clamp(68px,20vw,84px)}
+.it{position:relative;z-index:1;min-height:58px;padding:4px 8px;border-radius:16px;background:#fff;border:3px solid var(--line);border-bottom-width:6px;display:flex;align-items:center;justify-content:center}
+.it.wd{font-family:var(--f-read);font-weight:700;font-size:clamp(24px,7vw,32px);line-height:1.1;letter-spacing:.02em}
+.it.wd.long{font-size:clamp(19px,5.6vw,26px)}
+.it.wd.fr{font-size:clamp(17px,4.8vw,22px);line-height:1.25;text-align:left;justify-content:flex-start;padding:6px 10px}
+.it.wd span:nth-child(odd){color:var(--red)}.it.wd span:nth-child(even){color:var(--blue)}
+.it.pc{font-size:clamp(32px,9.5vw,42px);line-height:1;padding:0}
+.it.sel{background:#FFF4D2;border-color:#E3A600}
+.it.done{background:#EAF8EF;border-color:var(--ok);pointer-events:none}
+.it.done span{color:var(--ok)!important}
+.it.trap{background:#FDECEF;border-color:var(--red);border-style:dashed;pointer-events:none;opacity:.6}
+.it:active{transform:translateY(3px)}
+.it.no{animation:shake .45s}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.lines path{fill:none;stroke:var(--ok);stroke-width:6;stroke-linecap:round;animation:draw .45s ease-out both}
+@keyframes draw{from{stroke-dasharray:400;stroke-dashoffset:400}to{stroke-dasharray:400;stroke-dashoffset:0}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.help{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:2px 14px;margin-top:12px;border-radius:999px;background:#F2F5FB;border:2px solid var(--line);font-size:17px}
+.count{margin-top:8px;color:var(--muted);font-size:17px}
+
+/* Inicio */
+.head{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.head img{flex:none;height:clamp(118px,20vh,160px);width:auto}
+.head h1{font-family:var(--f-read);font-weight:700;font-size:clamp(32px,9vw,46px);line-height:1.05;margin:0}
+.head p{margin:6px 0 0;color:var(--muted);font-size:18px;line-height:1.2}
+.lvls{display:grid;gap:10px}
+.lvl{display:flex;align-items:center;gap:12px;min-height:76px;padding:8px 14px;border-radius:20px;background:#fff;border:3px solid var(--line);border-bottom-width:7px;text-align:left}
+.lvl .n{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#FBEAF4;color:#7A2463;font-size:24px}
+.lvl b{display:block;font-size:21px;line-height:1.1}
+.lvl small{color:var(--muted);font-size:16px;font-weight:600}
+.lvl.on{border-color:var(--fam);background:#FFF8FC}
+.lvl.lock{opacity:.5}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:4px 14px;border-radius:20px;background:var(--ok);border:3px solid #0E6B38;border-bottom-width:7px;color:#fff;font-size:23px;text-decoration:none}
+.btn.soft{background:#fff;color:var(--ink);border-color:var(--line);font-size:19px}
+.row{display:flex;gap:8px;margin-top:12px}
+
+.ov{position:fixed;inset:0;z-index:20;display:flex;padding:14px;background:rgba(35,58,107,.55);overflow:auto}
+.box{margin:auto;width:min(440px,100%);background:#fff;border:5px solid var(--ink);border-radius:26px;padding:14px;text-align:center;animation:pop .3s}
+.box img{height:140px;width:auto}
+.box h2{font-family:var(--f-read);font-size:clamp(28px,8vw,36px);line-height:1.1;margin:8px 0 4px}
+.box p{font-size:20px;margin:4px 0;color:var(--muted)}
+.box .big{font-size:40px;color:#B37A00}
+.confetti{position:fixed;top:-40px;z-index:30;pointer-events:none;font-size:26px;animation:conf 1.6s linear forwards}
+@keyframes conf{to{transform:translateY(110vh) rotate(540deg)}}
+.lula{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:8px 14px max(10px,env(safe-area-inset-bottom));pointer-events:none}
+.lula .in{max-width:620px;margin:0 auto;display:flex;align-items:flex-end;gap:8px}
+.owl{pointer-events:auto;flex:none;width:62px;height:62px;border-radius:50%;border:3px solid var(--ink);background:var(--sun) url(luciana-bruja-2.png) no-repeat -45px -45px/152px auto;padding:0}
+.bubble{pointer-events:auto;flex:1;min-height:48px;max-height:96px;overflow:auto;background:#fff;border:3px solid var(--ink);border-radius:18px 18px 18px 4px;padding:6px 12px;font-family:var(--f-read);font-weight:400;font-size:18px;line-height:1.25}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="lula" aria-live="polite"><div class="in">
+  <button class="owl" id="owl" aria-label="Repetir"></button>
+  <div class="bubble" id="bubble">¡Hola!</div>
+</div></div>
+<div id="ovl"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const app=$('#app');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- avances ---------- */
+const KEY='familias_luciana_v1';
+let S=(()=>{const d={lv:1,stars:0,top:1};try{return Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return d}})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- voz ---------- */
+let voice=null,speakTok=0,lastCancel=0,lastText='';
+function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/es[-_](AR|UY)/i.test(v.lang))||vs.find(v=>/es[-_](419|MX|US|CO|CL)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function hush(){speakTok++;lastCancel=performance.now();try{speechSynthesis.cancel()}catch(e){}}
+function say(text,rate=.85){
+  return new Promise(res=>{
+    const clean=text.replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/\s+/g,' ').trim();
+    let done=false;const fin=()=>{if(!done){done=true;res()}};
+    if(!clean||!('speechSynthesis' in window))return fin();
+    const u=new SpeechSynthesisUtterance(clean.toLowerCase());u.lang=voice?voice.lang:'es-AR';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.15;u.onend=u.onerror=fin;
+    setTimeout(fin,1800+clean.length*110/rate);const tok=speakTok;
+    const start=()=>{if(tok!==speakTok)return fin();try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){fin()}};
+    performance.now()-lastCancel<250?setTimeout(start,150):start();
+  });
+}
+function lula(text,speak=true){lastText=text;$('#bubble').textContent=text;if(speak){hush();return say(text)}return Promise.resolve()}
+$('#owl').onclick=()=>{if(lastText){hush();say(lastText)}};
+
+let AC=null;
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function tone(f,d=.15,type='sine',vol=.16,when=0){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const sfx={tap:()=>tone(660,.07,'triangle',.1),ok:()=>{tone(784,.12);tone(988,.12,'sine',.16,.1);tone(1319,.3,'sine',.16,.2)},no:()=>{tone(320,.14,'triangle',.14);tone(250,.2,'triangle',.14,.12)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.14,i*.13))};
+function confetti(n=20){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='confetti';s.textContent=pick(['⭐','🎉','✨','💖','📖']);s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
+
+/* ---------- familias ----------
+   Cada familia: [lo que tienen en común, palabras "SI-LA-BAS dibujo", dibujo trampa (empieza igual pero no está en la lista)] */
+const F=(t,ws,trap)=>({t,w:ws.split(',').map(x=>{const [p,e]=x.trim().split(' ');return {p,e}}),trap:trap&&(([p,e])=>({p,e}))(trap.split(' '))});
+const NIVELES=[
+  {n:'Cambian al final',d:'CASA, CAMA, CAJA…',k:4,trap:false,fams:[
+    F('CA','CA-SA 🏠,CA-MA 🛏️,CA-JA 📦,CA-FÉ ☕,CA-RA 🙂','CA-BA-LLO 🐴'),F('PA','PA-TO 🦆,PA-PA 🥔,PA-VO 🦃,PAN 🍞','PA-LO-MA 🕊️'),
+    F('MA','MA-NO ✋,MA-PA 🗺️,MA-TE 🧉,MA-GO 🧙','MAN-ZA-NA 🍎'),F('PE','PE-RA 🍐,PE-RRO 🐶,PEZ 🐟','PE-LO-TA ⚽'),
+    F('BO','BO-TA 👢,BO-CA 👄,BO-TE 🛶,BOL-SA 👜','BOM-BE-RO 🧑‍🚒'),F('SO','SOL ☀️,SO-PA 🍲,SO-FÁ 🛋️','SOM-BRE-RO 🎩'),
+    F('LU','LU-NA 🌙,LU-PA 🔍,LUZ 💡'),F('RA','RA-NA 🐸,RA-TA 🐀,RA-MA 🌿,RA-YO ⚡','RA-TÓN 🐭'),
+    F('PI','PI-NO 🌲,PI-ÑA 🍍,PIE 🦶,PI-LA 🔋,PIZ-ZA 🍕','PI-RA-TA 🏴‍☠️'),F('MO','MO-NO 🐒,MO-TO 🏍️,MO-ÑO 🎀,MOS-CA 🪰','MO-CHI-LA 🎒'),
+    F('VA','VA-CA 🐄,VA-SO 🥛,VA-LI-JA 🧳','VA-QUE-RO 🤠'),F('TO','TO-RO 🐂,TOR-TA 🎂,TO-RRE 🗼','TO-MA-TE 🍅')]},
+  {n:'Con dibujo trampa',d:'Hay un dibujo que sobra',k:5,trap:true},
+  {n:'Palabras largas',d:'MARIPOSA, PARAGUAS…',k:4,trap:true,fams:[
+    F('PA','PA-LO-MA 🕊️,PA-YA-SO 🤡,PA-TI-NE-TA 🛴,PA-RA-GUAS ☂️,PAN-TA-LÓN 👖','PA-PA 🥔'),
+    F('CA','CA-BA-LLO 🐴,CA-MI-SA 👕,CA-RA-COL 🐌,CA-ME-LLO 🐫,CA-LA-BA-ZA 🎃,CAN-GU-RO 🦘','CA-MIÓN 🚚'),
+    F('MA','MAN-ZA-NA 🍎,MA-RI-PO-SA 🦋,MA-RI-QUI-TA 🐞,MAN-DA-RI-NA 🍊','MA-NO ✋'),
+    F('CO','CO-NE-JO 🐰,CO-HE-TE 🚀,CO-CO-DRI-LO 🐊,CO-RO-NA 👑,CO-RA-ZÓN ❤️','CO-CO 🥥'),
+    F('TE','TE-LÉ-FO-NO ☎️,TE-NE-DOR 🍴,TE-LE-VI-SOR 📺,TE-TE-RA 🫖,TE-LA-RA-ÑA 🕸️','TE-NIS 🎾'),
+    F('BA','BA-NA-NA 🍌,BA-LLE-NA 🐋,BAN-DE-RA 🚩,BA-TE-RÍ-A 🥁,BA-ÑE-RA 🛁','BAR-CO ⛵')]},
+  {n:'Trabadas',d:'PLATO, BRUJA, TREN…',k:5,trap:true,fams:[
+    F('PL','PLA-TO 🍽️,PLA-YA 🏖️,PLA-NE-TA 🪐,PLAN-TA 🪴','PLU-MA 🪶'),F('BR','BRU-JA 🧙‍♀️,BRA-ZO 💪,BRÓ-CO-LI 🥦,BRÚ-JU-LA 🧭','BRI-LLO ✨'),
+    F('TR','TREN 🚂,TRÉ-BOL ☘️,TRO-FE-O 🏆,TRAC-TOR 🚜,TRI-GO 🌾','TROM-PE-TA 🎺'),F('FL','FLOR 🌸,FLE-CHA 🏹,FLA-MEN-CO 🦩,FLAN 🍮','FLO-TA-DOR 🛟'),
+    F('ES','ES-TRE-LLA ⭐,ES-CO-BA 🧹,ES-CA-LE-RA 🪜,ES-PE-JO 🪞,ES-QUÍ 🎿,ES-CUE-LA 🏫','ES-PA-DA 🗡️')]},
+  {n:'Oraciones',d:'EL GATO COME / DUERME…',k:4,trap:false,frase:true,fams:[
+    F('EL GATO','EL_GATO_TOMA_LECHE 🐱🥛,EL_GATO_DUERME 🐱💤,EL_GATO_JUEGA_CON_LANA 🐱🧶,EL_GATO_COME_UN_PEZ 🐱🐟'),
+    F('LA NENA','LA_NENA_LEE_UN_LIBRO 👧📖,LA_NENA_CANTA 👧🎤,LA_NENA_COME_HELADO 👧🍦,LA_NENA_PINTA 👧🎨'),
+    F('EL PERRO','EL_PERRO_CORRE 🐶💨,EL_PERRO_COME_UN_HUESO 🐶🦴,EL_PERRO_SE_BAÑA 🐶🛁,EL_PERRO_DUERME 🐶💤'),
+    F('MAMÁ','MAMÁ_COCINA 👩🍳,MAMÁ_LEE 👩📖,MAMÁ_MANEJA 👩🚗,MAMÁ_CANTA 👩🎤'),
+    F('LUCIANA','LUCIANA_VUELA_EN_SU_ESCOBA 🧙‍♀️🧹,LUCIANA_JUEGA_CON_SUS_PERRITOS 👧🐶,LUCIANA_VA_A_LA_ESCUELA 👧🏫,LUCIANA_TOMA_LA_SOPA 👧🍲')]}];
+NIVELES[1].fams=NIVELES[0].fams;
+const plain=p=>p.replace(/[-_]/g,m=>m==='_'?' ':'');
+const spoken=p=>plain(p).toLowerCase();
+const parts=p=>p.split('-');
+
+/* ---------- inicio ---------- */
+let tok=0;
+function home(){
+  tok++;hush();$('#ovl').innerHTML='';
+  app.innerHTML=`<div class="top"><a class="pill" href="primer-grado.html" aria-label="Volver a Primer grado">⬅️</a><span class="sp"></span><span class="pill">⭐ ${S.stars}</span></div>
+  <div class="head"><img src="luciana-bruja-2.png" alt="Luciana"><div><h1>Familias de palabras</h1><p>Leé y uní cada palabra con su dibujo</p></div></div>
+  <div class="lvls">${NIVELES.map((L,i)=>`<button class="lvl${i+1===S.lv?' on':''}${i+1>S.top?' lock':''}" data-l="${i+1}"><span class="n">${i+1>S.top?'🔒':i+1}</span><span><b>${L.n}</b><small>${L.d}</small></span></button>`).join('')}</div>
+  <div class="row"><button class="btn" id="go">▶ Jugar nivel ${S.lv}</button></div>`;
+  $$('.lvl').forEach(b=>b.onclick=()=>{ac();const l=+b.dataset.l;if(l>S.top){sfx.no();lula(`El nivel ${l} se abre cuando termines bien el nivel ${S.top}.`);return}sfx.tap();S.lv=l;save();home()});
+  $('#go').onclick=()=>{ac();sfx.tap();start()};
+  lula(`¡Hola Luciana! Vas por el nivel ${S.lv}. Leé cada palabra y unila con su dibujo.`);
+  window.scrollTo(0,0);
+}
+
+/* ---------- una vuelta: 5 familias ---------- */
+let R=null;
+function start(){
+  const L=NIVELES[S.lv-1],fams=shuffle(L.fams).slice(0,5);
+  R={L,list:fams,i:0,good:0,stars:0};tok++;show();
+}
+function show(){
+  const L=R.L,fam=R.list[R.i],words=shuffle(fam.w).slice(0,L.k),trap=L.trap&&fam.trap?fam.trap:null;
+  const ex={errors:0,helped:false,left:words.length};
+  const pics=shuffle([...words,...(trap?[trap]:[])]);
+  const wHtml=w=>L.frase?plain(w.p):parts(w.p).map(s=>`<span>${s}</span>`).join('');
+  app.innerHTML=`<div class="top"><button class="pill" id="back" aria-label="Volver">⬅️</button><span class="pill" style="border-color:var(--fam)">Nivel ${S.lv}</span><span class="sp"></span>
+    <span class="dots">${R.list.map((_,k)=>`<i class="${k<R.i?'ok':k===R.i?'now':''}"></i>`).join('')}</span></div>
+    <div class="card"><p class="ask">${L.frase?'Leé la oración y uní con su dibujo':'Leé bien y uní cada palabra con su dibujo'}</p>
+    <div class="fam${L.frase?' frase':''}">${fam.t}${L.frase?'…':''}</div>
+    <div class="board" id="board"><svg class="lines" id="lines" aria-hidden="true"></svg>
+      <div class="col w">${words.map(w=>`<button class="it wd${L.frase?' fr':plain(w.p).length>7?' long':''}" data-k="${w.p}" aria-label="${L.frase?plain(w.p).toLowerCase():'palabra'}">${wHtml(w)}</button>`).join('')}</div>
+      <div class="col p">${pics.map(w=>`<button class="it pc" data-k="${w.p}" ${w===trap?'data-trap="1"':''} aria-label="${spoken(w.p)}">${w.e}</button>`).join('')}</div>
+    </div>
+    <button class="help" id="hint">💡 Ayuda</button>
+    <div class="count" id="count"></div></div>`;
+  $('#back').onclick=()=>{sfx.tap();home()};
+  const count=()=>{$('#count').textContent=`${words.length-ex.left} de ${words.length} unidas`};count();
+  const pairs=[];
+  // Dibuja las líneas de las que ya están unidas (se recalcula si cambia el tamaño de la pantalla)
+  const drawLines=()=>{const b=$('#board');if(!b)return;const r=b.getBoundingClientRect();
+    $('#lines').innerHTML=pairs.map(([w,p])=>{const a=w.getBoundingClientRect(),c=p.getBoundingClientRect();
+      const x1=a.right-r.left-4,y1=a.top+a.height/2-r.top,x2=c.left-r.left+4,y2=c.top+c.height/2-r.top,m=(x1+x2)/2;
+      return `<path d="M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`}).join('')};
+  window.onresize=drawLines;
+  let sel=null;
+  const shake=el=>{el.classList.remove('no');void el.offsetWidth;el.classList.add('no')};
+  const clear=()=>{if(sel)sel.classList.remove('sel');sel=null};
+  const t=tok;
+  const tryPair=(w,p)=>{
+    clear();
+    if(p.dataset.trap){ex.errors++;sfx.no();shake(p);p.classList.add('trap');
+      lula(`¡Ese era el dibujo trampa! ${spoken(p.dataset.k)} empieza con ${fam.t.toLowerCase()}, pero no está en la lista.`);return}
+    if(w.dataset.k!==p.dataset.k){ex.errors++;sfx.no();shake(w);shake(p);
+      lula(L.frase?'Ese dibujo no va con esa oración. Leé hasta el final.':`Ese dibujo es ${spoken(p.dataset.k)}. Leé otra vez la palabra, ¡fijate cómo termina!`);return}
+    w.classList.add('done');p.classList.add('done');pairs.push([w,p]);drawLines();ex.left--;count();sfx.ok();
+    const k=w.dataset.k;
+    if(ex.left===0)return done();
+    hush();say(L.frase?spoken(k):`${parts(k).join('... ').toLowerCase()}. ${spoken(k)}.`,.8);
+  };
+  const done=async()=>{
+    $$('.it,.help').forEach(b=>b.disabled=true);confetti(10);
+    const star=ex.errors===0&&!ex.helped;if(star)R.stars++;if(ex.errors<=1)R.good++;
+    await lula(`${star?'¡Perfecto, sin errores!':'¡Muy bien!'} Todas empiezan con ${fam.t.toLowerCase()}.`);
+    if(t!==tok)return;await wait(300);if(t!==tok)return;
+    R.i++;R.i<R.list.length?show():finish();
+  };
+  $$('.it').forEach(el=>el.onclick=()=>{
+    ac();const isW=el.classList.contains('wd');
+    if(sel===el){clear();return}
+    if(sel&&sel.classList.contains('wd')!==isW)return tryPair(isW?el:sel,isW?sel:el);
+    clear();sel=el;el.classList.add('sel');sfx.tap();
+    // Al tocar un dibujo, la voz dice qué es (la palabra la tiene que leer ella)
+    if(!isW){hush();say(spoken(el.dataset.k))}
+  });
+  $('#hint').onclick=()=>{
+    if(!sel||!sel.classList.contains('wd')){lula('Primero tocá una palabra y después apretá ayuda.');return}
+    ex.helped=true;const k=sel.dataset.k;lula(L.frase?`Dice: ${spoken(k)}.`:`Dice: ${parts(k).join('... ').toLowerCase()}. ${spoken(k)}.`);
+  };
+  lula(L.frase?`Todas empiezan con ${fam.t.toLowerCase()}. Leé cada oración hasta el final y unila con su dibujo.`
+    :`Todas empiezan con ${fam.t.toLowerCase()}. Leé cada palabra hasta el final y tocá su dibujo.${trap?' ¡Ojo, hay un dibujo trampa!':''}`);
+  window.scrollTo(0,0);
+}
+function finish(){
+  tok++;window.onresize=null;
+  const n=R.list.length;let up='';
+  S.stars+=R.stars;
+  if(R.good>=n-1&&S.lv<NIVELES.length){S.lv++;S.top=Math.max(S.top,S.lv);up=`¡Pasaste al nivel ${S.lv}!`}
+  else if(R.good<=1&&S.lv>1)S.lv--;
+  save();sfx.win();confetti(40);
+  $('#ovl').innerHTML=`<div class="ov"><div class="box"><img src="luciana-bruja-2.png" alt=""><h2>¡Muy bien!</h2><p class="big">+${R.stars} ⭐</p>
+    <p>${R.good} de ${n} familias casi sin errores</p>${up?`<p style="color:var(--ok)">${up}</p>`:''}
+    <div class="row"><button class="btn soft" id="fin-home">🏠 Niveles</button><button class="btn" id="fin-again">Otra vez ▶</button></div></div></div>`;
+  $('#fin-home').onclick=()=>home();
+  $('#fin-again').onclick=()=>{$('#ovl').innerHTML='';start()};
+  lula(`¡Terminaste! Ganaste ${R.stars} ${R.stars===1?'estrella':'estrellas'}. ${up}`);
+}
+home();
+</script>
+</body>
+</html>
