@@ -71,6 +71,13 @@ main{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14
 .btn.soft{background:#fff;color:var(--ink);border-color:var(--line);font-size:19px}
 .row{display:flex;gap:8px;margin-top:12px}
 
+/* Avatar vestido (avatar.js) */
+.av svg{width:100%;height:100%;display:block}
+.avlink{position:relative;flex:none;display:block;text-decoration:none;color:inherit}
+.head .av{height:clamp(118px,20vh,170px);aspect-ratio:720/1060}
+.avlink .rop{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;padding:0 10px;border-radius:999px;background:#FBEAF4;border:2px solid #B5489A;color:#7A2463;font-size:15px;line-height:1.5}
+.rop-msg{color:#B5489A!important}
+.rop-btn{display:inline-block;margin-top:8px;padding:6px 16px;border-radius:999px;background:#FBEAF4;border:3px solid #B5489A;color:#7A2463;font-size:19px;text-decoration:none}
 .ov{position:fixed;inset:0;z-index:20;display:flex;padding:14px;background:rgba(35,58,107,.55);overflow:auto}
 .box{margin:auto;width:min(440px,100%);background:#fff;border:5px solid var(--ink);border-radius:26px;padding:14px;text-align:center;animation:pop .3s}
 .box img{height:140px;width:auto}
@@ -93,6 +100,7 @@ main{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14
   <div class="bubble" id="bubble">¡Hola!</div>
 </div></div>
 <div id="ovl"></div>
+<script src="avatar.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const app=$('#app');
@@ -169,10 +177,11 @@ let tok=0;
 function home(){
   tok++;hush();$('#ovl').innerHTML='';
   app.innerHTML=`<div class="top"><a class="pill" href="primer-grado.html" aria-label="Volver a Primer grado">⬅️</a><span class="sp"></span><span class="pill">⭐ ${S.stars}</span></div>
-  <div class="head"><img src="luciana-bruja-2.png" alt="Luciana"><div><h1>Familias de palabras</h1><p>Leé y uní cada palabra con su dibujo</p></div></div>
+  <div class="head"><a class="avlink" href="ropero.html" aria-label="Ropero de Luciana"><div class="av" data-avatar></div><span class="rop">👗 Ropero</span></a><div><h1>Familias de palabras</h1><p>Leé y uní cada palabra con su dibujo</p></div></div>
   <div class="lvls">${NIVELES.map((L,i)=>`<button class="lvl${i+1===S.lv?' on':''}${i+1>S.top?' lock':''}" data-l="${i+1}"><span class="n">${i+1>S.top?'🔒':i+1}</span><span><b>${L.n}</b><small>${L.d}</small></span></button>`).join('')}</div>
   <div class="row"><button class="btn" id="go">▶ Jugar nivel ${S.lv}</button></div>`;
   $$('.lvl').forEach(b=>b.onclick=()=>{ac();const l=+b.dataset.l;if(l>S.top){sfx.no();lula(`El nivel ${l} se abre cuando termines bien el nivel ${S.top}.`);return}sfx.tap();S.lv=l;save();home()});
+  Avatar.mount();
   $('#go').onclick=()=>{ac();sfx.tap();start()};
   lula(`¡Hola Luciana! Vas por el nivel ${S.lv}. Leé cada palabra y unila con su dibujo.`);
   window.scrollTo(0,0);
@@ -187,7 +196,11 @@ function start(){
 function show(){
   const L=R.L,fam=R.list[R.i],words=shuffle(fam.w).slice(0,L.k),trap=L.trap&&fam.trap?fam.trap:null;
   const ex={errors:0,helped:false,left:words.length};
-  const pics=shuffle([...words,...(trap?[trap]:[])]);
+  // Dibujos mezclados, pero ninguno a la altura de su palabra: así tiene que leer y no adivinar por la posición
+  // (con trampa la columna de dibujos tiene uno más y queda corrida medio renglón, por eso se miran dos lugares)
+  const near=(ps,j)=>[ps[j],trap?ps[j+1]:null].includes(words[j]);
+  let pics,tries=0;
+  do pics=shuffle([...words,...(trap?[trap]:[])]);while(words.some((_,j)=>near(pics,j))&&++tries<500);
   const wHtml=w=>L.frase?plain(w.p):parts(w.p).map(s=>`<span>${s}</span>`).join('');
   app.innerHTML=`<div class="top"><button class="pill" id="back" aria-label="Volver">⬅️</button><span class="pill" style="border-color:var(--fam)">Nivel ${S.lv}</span><span class="sp"></span>
     <span class="dots">${R.list.map((_,k)=>`<i class="${k<R.i?'ok':k===R.i?'now':''}"></i>`).join('')}</span></div>
@@ -223,12 +236,15 @@ function show(){
     if(ex.left===0)return done();
     hush();say(L.frase?spoken(k):`${parts(k).join('... ').toLowerCase()}. ${spoken(k)}.`,.8);
   };
-  const done=async()=>{
-    $$('.it,.help').forEach(b=>b.disabled=true);confetti(10);
+  // Al terminar: botón para seguir enseguida, y si no lo toca avanza solo (sin depender de que la voz termine)
+  const done=()=>{
+    $$('.it').forEach(b=>b.disabled=true);confetti(10);
     const star=ex.errors===0&&!ex.helped;if(star)R.stars++;if(ex.errors<=1)R.good++;
-    await lula(`${star?'¡Perfecto, sin errores!':'¡Muy bien!'} Todas empiezan con ${fam.t.toLowerCase()}.`);
-    if(t!==tok)return;await wait(300);if(t!==tok)return;
-    R.i++;R.i<R.list.length?show():finish();
+    const last=R.i===R.list.length-1;let gone=false;
+    const next=()=>{if(gone||t!==tok)return;gone=true;hush();R.i++;last?finish():show()};
+    $('#hint').outerHTML=`<div class="row"><button class="btn" id="next">${last?'¡Terminé! 🎉':'Siguiente ▶'}</button></div>`;
+    $('#next').onclick=()=>{sfx.tap();next()};
+    Promise.race([lula(`${star?'¡Perfecto, sin errores!':'¡Muy bien!'} Todas empiezan con ${fam.t.toLowerCase()}.`),wait(5000)]).then(()=>wait(1200)).then(next);
   };
   $$('.it').forEach(el=>el.onclick=()=>{
     ac();const isW=el.classList.contains('wd');
@@ -253,9 +269,10 @@ function finish(){
   if(R.good>=n-1&&S.lv<NIVELES.length){S.lv++;S.top=Math.max(S.top,S.lv);up=`¡Pasaste al nivel ${S.lv}!`}
   else if(R.good<=1&&S.lv>1)S.lv--;
   save();sfx.win();confetti(40);
-  $('#ovl').innerHTML=`<div class="ov"><div class="box"><img src="luciana-bruja-2.png" alt=""><h2>¡Muy bien!</h2><p class="big">+${R.stars} ⭐</p>
+  $('#ovl').innerHTML=`<div class="ov"><div class="box"><div class="av" data-avatar style="height:150px;aspect-ratio:720/1060;margin:0 auto"></div><h2>¡Muy bien!</h2><p class="big">+${R.stars} ⭐</p>
     <p>${R.good} de ${n} familias casi sin errores</p>${up?`<p style="color:var(--ok)">${up}</p>`:''}
-    <div class="row"><button class="btn soft" id="fin-home">🏠 Niveles</button><button class="btn" id="fin-again">Otra vez ▶</button></div></div></div>`;
+    <div class="row"><button class="btn soft" id="fin-home">🏠 Niveles</button><button class="btn" id="fin-again">Otra vez ▶</button></div>${Avatar.canBuy()?'<p class="rop-msg">👗 ¡Te alcanza para algo nuevo en el ropero!</p>':''}<a class="rop-btn" href="ropero.html">👗 Ir al ropero</a></div></div>`;
+  Avatar.mount($('#ovl'));
   $('#fin-home').onclick=()=>home();
   $('#fin-again').onclick=()=>{$('#ovl').innerHTML='';start()};
   lula(`¡Terminaste! Ganaste ${R.stars} ${R.stars===1?'estrella':'estrellas'}. ${up}`);

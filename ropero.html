@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El ropero de Luciana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#233A6B;--muted:#5E6F94;--paper:#FFFDF6;--rule:#D6E4F7;--margin:#F4A9B8;--red:#E5405E;--sun:#FFC83D;--ok:#17924F;--line:#D4DCEB;--pink:#B5489A;
+  --f-ui:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--f-read:"Andika","Century Gothic",sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100dvh;color:var(--ink);font-family:var(--f-ui);font-weight:800;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  background:linear-gradient(90deg,transparent 22px,var(--margin) 22px 25px,transparent 25px),repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px),var(--paper)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+main{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14px 40px 34px}
+.top{display:flex;align-items:center;gap:8px;min-height:48px}
+.top .sp{flex:1}
+.pill{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:46px;min-width:46px;padding:0 12px;border-radius:999px;background:#fff;border:3px solid var(--line);font-size:19px;text-decoration:none;color:inherit}
+.pill.money{border-color:#E3A600;background:#FFF4D2;font-size:22px}
+h1{font-family:var(--f-read);font-size:clamp(28px,8vw,38px);line-height:1.1;margin:6px 0 0;text-align:center}
+.stage{position:relative;display:flex;justify-content:center;margin:6px 0 4px;padding:8px 0;border-radius:24px;background:#fff;border:3px solid var(--line)}
+.stage .av{height:clamp(240px,40vh,340px);aspect-ratio:720/1060}
+.stage .av svg{width:100%;height:100%;display:block}
+.msg{min-height:64px;margin:8px 0;text-align:center}
+.msg p{margin:0 0 6px;font-family:var(--f-read);font-size:21px;line-height:1.2}
+.buy{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:4px 22px;border-radius:20px;background:var(--ok);border:3px solid #0E6B38;border-bottom-width:7px;color:#fff;font-size:22px}
+.buy.no{background:#E7ECF4;border-color:#CBD4E3;color:#5E6F94;cursor:default}
+.buy.soft{background:#fff;color:var(--ink);border-color:var(--line);font-size:19px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}
+.cat{min-height:46px;padding:2px 12px;border-radius:999px;background:#fff;border:3px solid var(--line);font-size:17px}
+.cat.on{background:#FBEAF4;border-color:var(--pink);color:#7A2463}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.item{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:118px;padding:8px 4px 6px;border-radius:18px;background:#fff;border:3px solid var(--line);border-bottom-width:6px;font-size:14px;line-height:1.1}
+.item:active{transform:translateY(3px)}
+.item .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:38px;line-height:1;border:2px solid rgba(0,0,0,.12)}
+.item .ic.em{border:0}
+.item .nm{font-weight:700;text-align:center}
+.item .pr{color:#B37A00;font-size:16px}
+.item.mine .pr{color:var(--ok)}
+.item.on{border-color:var(--ok);background:#EAF8EF}
+.item.try{border-color:#E3A600;background:#FFF4D2}
+.item.lock .ic{opacity:.55}
+.confetti{position:fixed;top:-40px;z-index:30;pointer-events:none;font-size:26px;animation:conf 1.6s linear forwards}
+@keyframes conf{to{transform:translateY(110vh) rotate(540deg)}}
+@keyframes pop{from{transform:scale(.85)}}
+.pop{animation:pop .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><button class="pill" id="back" aria-label="Volver">⬅️</button><span class="sp"></span><span class="pill money" id="money">⭐ 0</span></div>
+  <h1>👗 El ropero de Luciana</h1>
+  <div class="stage"><div class="av" id="av"></div></div>
+  <div class="msg" id="msg"></div>
+  <div class="cats" id="cats"></div>
+  <div class="items" id="items"></div>
+</main>
+<script src="avatar.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const A=window.Avatar;
+let st=A.load(),cat='sombrero',trying=null;
+
+// Voz (igual que en los juegos)
+let voice=null;
+function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/es[-_](AR|UY)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[\p{Extended_Pictographic}️‍]/gu,'').toLowerCase());u.lang=voice?voice.lang:'es-AR';if(voice)u.voice=voice;u.rate=.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+let AC=null;
+function tone(f,d=.15,when=0){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function confetti(){for(let i=0;i<30;i++){const s=document.createElement('span');s.className='confetti';s.textContent=['⭐','🎉','✨','💖','👗'][i%5];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
+
+function draw(){
+  const on=trying?Object.assign({},st.on,{[trying.s]:trying.id}):st.on;
+  $('#av').innerHTML=A.svg(on);
+  $('#money').textContent='⭐ '+A.wallet();
+  $('#cats').innerHTML=A.SLOTS.map(([k,n,e])=>`<button class="cat${k===cat?' on':''}" data-k="${k}">${e} ${n}</button>`).join('');
+  $('#items').innerHTML=A.ITEMS.filter(i=>i.s===cat).map(i=>{
+    const mine=A.owns(st,i.id),cls=st.on[i.s]===i.id?' on':trying&&trying.id===i.id?' try':mine?' mine':' lock';
+    const ic=i.col?`<span class="ic" style="background:${A.swatch(i.col)}"></span>`:`<span class="ic em">${i.e}</span>`;
+    return `<button class="item${cls}" data-id="${i.id}" aria-label="${i.n}">${ic}<span class="nm">${i.n}</span><span class="pr">${st.on[i.s]===i.id?'✓ Puesto':mine?'Es tuyo':i.p+' ⭐'}</span></button>`}).join('');
+  document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{tone(660,.07);cat=b.dataset.k;trying=null;msg();draw()});
+  document.querySelectorAll('.item').forEach(b=>b.onclick=()=>pickItem(A.BY[b.dataset.id]));
+}
+function msg(html=''){$('#msg').innerHTML=html}
+function wear(i){st.on[i.s]=i.id;A.save(st);trying=null}
+function pickItem(i){
+  tone(660,.07);
+  if(A.owns(st,i.id)){wear(i);msg(`<p>¡Te pusiste: ${i.n.toLowerCase()}!</p>`);say(i.n);draw();$('#av').classList.remove('pop');void $('#av').offsetWidth;$('#av').classList.add('pop');return}
+  // No lo tiene: se lo prueba y puede comprarlo si le alcanzan las estrellas
+  trying=i;const w=A.wallet(),falta=i.p-w;
+  msg(falta<=0?`<p>${i.n}: ${i.p} ⭐</p><button class="buy" id="buy">Comprar por ${i.p} ⭐</button> <button class="buy soft" id="cancel">No</button>`
+    :`<p>${i.n}: ${i.p} ⭐</p><button class="buy no" disabled>Te faltan ${falta} ⭐</button><p style="font-size:17px;margin-top:6px;color:var(--muted)">¡Jugá en Primer grado o Familias para ganar más!</p>`);
+  say(falta<=0?`${i.n}. ¿Lo comprás por ${i.p} estrellas?`:`${i.n}. Te faltan ${falta} estrellas. ¡Jugá para ganar más!`);
+  draw();
+  if($('#buy'))$('#buy').onclick=()=>{
+    if(A.wallet()<i.p)return;
+    st.spent+=i.p;st.own.push(i.id);wear(i);
+    [523,659,784,1047].forEach((f,k)=>tone(f,.25,k*.13));confetti();
+    msg(`<p>¡Es tuyo! ${i.n} 🎉</p>`);say(`¡Es tuyo! ${i.n}`);draw();
+  };
+  if($('#cancel'))$('#cancel').onclick=()=>{trying=null;msg();draw()};
+}
+$('#back').onclick=()=>{history.length>1?history.back():location.href='primer-grado.html'};
+draw();
+msg(`<p>Tenés ${A.wallet()} ⭐ para gastar. ¡Elegí qué ponerte!</p>`);
+</script>
+</body>
+</html>
