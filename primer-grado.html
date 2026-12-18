@@ -316,15 +316,17 @@ function buildToday(){
 
 /* ---------- inicio ---------- */
 let tok=0;
+const subjTile=(k,v)=>`<button class="subj${k==='juego'||k==='robot'||k==='abc'?' wide':''}" data-s="${k}" style="--c:${v.c}"><span class="e">${v.e}</span><span class="n">${v.t}</span><span class="lv">Nivel ${'⭐'.repeat(S.lv[k])}</span>${S.hechas[k]?'<span class="check">✓</span>':''}</button>`;
 function home(){
   tok++;hush();
   const hoy=S.dia===today();
   app.innerHTML=`<div class="top"><a class="pill" href="index.html" aria-label="Volver al inicio">🏠</a><span class="sp"></span><button class="pill" id="sync" aria-label="Guardar avances en la planilla">${Sync.connected()?'☁️':'📊'}</button><span class="pill">⭐ ${S.stars}</span></div>
   <div class="head"><a class="avlink" href="ropero.html" aria-label="Ropero de Luciana"><div class="av" data-avatar></div><span class="rop">👗 Ropero</span></a><div><h1>Primer grado</h1><p>Las tareas de Luciana</p></div></div>
   <div class="subjects">
-    <button class="subj today" data-s="today" style="--c:#E3A600"><span class="e">📒</span><span><span class="n">Tarea del día</span><br><span class="lv">${hoy?'¡Ya la hiciste hoy! ✓':'Un poquito de todo'}</span></span></button>
-    ${Object.entries(SUBJ).map(([k,v])=>`<button class="subj${k==='juego'||k==='robot'||k==='abc'?' wide':''}" data-s="${k}" style="--c:${v.c}"><span class="e">${v.e}</span><span class="n">${v.t}</span><span class="lv">Nivel ${'⭐'.repeat(S.lv[k])}</span>${S.hechas[k]?'<span class="check">✓</span>':''}</button>`).join('')}
+    ${subjTile('robot',SUBJ.robot)}
     <a class="subj wide" href="familias.html" style="--c:#7A2463;text-decoration:none;color:inherit"><span class="e">👨‍👩‍👧</span><span class="n">Familias de palabras</span></a>
+    <button class="subj today" data-s="today" style="--c:#E3A600"><span class="e">📒</span><span><span class="n">Tarea del día</span><br><span class="lv">${hoy?'¡Ya la hiciste hoy! ✓':'Un poquito de todo'}</span></span></button>
+    ${Object.entries(SUBJ).filter(([k])=>k!=='robot').map(([k,v])=>subjTile(k,v)).join('')}
   </div>`;
   Avatar.mount();
   $('#sync').onclick=()=>{sfx.tap();Sync.settings()};
