@@ -61,6 +61,7 @@ h1{font-family:var(--f-read);font-size:clamp(28px,8vw,38px);line-height:1.1;marg
   <div class="items" id="items"></div>
 </main>
 <script src="avatar.js"></script>
+<script src="sync.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const A=window.Avatar;
@@ -88,7 +89,7 @@ function draw(){
   document.querySelectorAll('.item').forEach(b=>b.onclick=()=>pickItem(A.BY[b.dataset.id]));
 }
 function msg(html=''){$('#msg').innerHTML=html}
-function wear(i){st.on[i.s]=i.id;A.save(st);trying=null}
+function wear(i){st.on[i.s]=i.id;A.save(st);trying=null;Sync.save()}
 function pickItem(i){
   tone(660,.07);
   if(A.owns(st,i.id)){wear(i);msg(`<p>¡Te pusiste: ${i.n.toLowerCase()}!</p>`);say(i.n);draw();$('#av').classList.remove('pop');void $('#av').offsetWidth;$('#av').classList.add('pop');return}
@@ -100,13 +101,16 @@ function pickItem(i){
   draw();
   if($('#buy'))$('#buy').onclick=()=>{
     if(A.wallet()<i.p)return;
-    st.spent+=i.p;st.own.push(i.id);wear(i);
+    st.spent+=i.p;st.own.push(i.id);wear(i);Sync.rec('Ropero',true,`Compró: ${i.n} (${i.p} ⭐)`,A.wallet());
     [523,659,784,1047].forEach((f,k)=>tone(f,.25,k*.13));confetti();
     msg(`<p>¡Es tuyo! ${i.n} 🎉</p>`);say(`¡Es tuyo! ${i.n}`);draw();
   };
   if($('#cancel'))$('#cancel').onclick=()=>{trying=null;msg();draw()};
 }
 $('#back').onclick=()=>{history.length>1?history.back():location.href='primer-grado.html'};
+// El ropero también se guarda en la planilla (lo que compró y lo que tiene puesto)
+Sync.init('ropero',{get:()=>Object.assign({stars:A.wallet()},A.load()),score:d=>(+d.spent||0)+(d.own||[]).length,
+  set:d=>A.save({spent:d.spent||0,own:d.own||[],on:d.on||{}}),onLoad:()=>{st=A.load();trying=null;draw()}});
 draw();
 msg(`<p>Tenés ${A.wallet()} ⭐ para gastar. ¡Elegí qué ponerte!</p>`);
 </script>

@@ -101,6 +101,7 @@ main{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14
 </div></div>
 <div id="ovl"></div>
 <script src="avatar.js"></script>
+<script src="sync.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const app=$('#app');
@@ -111,7 +112,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- avances ---------- */
 const KEY='familias_luciana_v1';
 let S=(()=>{const d={lv:1,stars:0,top:1};try{return Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return d}})();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}Sync.save()}
 
 /* ---------- voz ---------- */
 let voice=null,speakTok=0,lastCancel=0,lastText='';
@@ -240,6 +241,7 @@ function show(){
   const done=()=>{
     $$('.it').forEach(b=>b.disabled=true);confetti(10);
     const star=ex.errors===0&&!ex.helped;if(star)R.stars++;if(ex.errors<=1)R.good++;
+    Sync.rec(`Familias · Nivel ${S.lv}`,ex.errors<=1,`${fam.t}: ${ex.errors} ${ex.errors===1?'error':'errores'}${ex.helped?', con ayuda':''}`,S.stars+R.stars);
     const last=R.i===R.list.length-1;let gone=false;
     const next=()=>{if(gone||t!==tok)return;gone=true;hush();R.i++;last?finish():show()};
     $('#hint').outerHTML=`<div class="row"><button class="btn" id="next">${last?'¡Terminé! 🎉':'Siguiente ▶'}</button></div>`;
@@ -277,6 +279,9 @@ function finish(){
   $('#fin-again').onclick=()=>{$('#ovl').innerHTML='';start()};
   lula(`¡Terminaste! Ganaste ${R.stars} ${R.stars===1?'estrella':'estrellas'}. ${up}`);
 }
+Sync.init('familias',{get:()=>S,score:d=>+d.stars||0,
+  set:d=>{S=Object.assign(S,d);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
+  onLoad:()=>{if(!app.querySelector('.card')){home();lula('¡Recuperé tus avances de la planilla!')}}});
 home();
 </script>
 </body>

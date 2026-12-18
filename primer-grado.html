@@ -183,6 +183,7 @@ main{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14
 </div></div>
 <div id="ovl"></div>
 <script src="avatar.js"></script>
+<script src="sync.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const app=$('#app');
@@ -195,7 +196,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const KEY='primergrado_luciana_v1';
 const today=()=>new Date().toLocaleDateString('es-AR');
 let S=(()=>{const d={stars:0,lv:{suma:1,resta:1,lectura:1,escritura:1,juego:1,silabas:1,palabras:1,robot:1,abc:1},hechas:{},dia:''};try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');return Object.assign(d,s,{lv:Object.assign(d.lv,s.lv||{})})}catch(e){return d}})();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}Sync.save()}
 
 /* ---------- voz ---------- */
 let voice=null,speakTok=0,lastCancel=0,lastText='';
@@ -315,7 +316,7 @@ let tok=0;
 function home(){
   tok++;hush();
   const hoy=S.dia===today();
-  app.innerHTML=`<div class="top"><a class="pill" href="index.html" aria-label="Volver al inicio">🏠</a><span class="sp"></span><span class="pill">⭐ ${S.stars}</span></div>
+  app.innerHTML=`<div class="top"><a class="pill" href="index.html" aria-label="Volver al inicio">🏠</a><span class="sp"></span><button class="pill" id="sync" aria-label="Guardar avances en la planilla">${Sync.connected()?'☁️':'📊'}</button><span class="pill">⭐ ${S.stars}</span></div>
   <div class="head"><a class="avlink" href="ropero.html" aria-label="Ropero de Luciana"><div class="av" data-avatar></div><span class="rop">👗 Ropero</span></a><div><h1>Primer grado</h1><p>Las tareas de Luciana</p></div></div>
   <div class="subjects">
     <button class="subj today" data-s="today" style="--c:#E3A600"><span class="e">📒</span><span><span class="n">Tarea del día</span><br><span class="lv">${hoy?'¡Ya la hiciste hoy! ✓':'Un poquito de todo'}</span></span></button>
@@ -323,6 +324,7 @@ function home(){
     <a class="subj wide" href="familias.html" style="--c:#7A2463;text-decoration:none;color:inherit"><span class="e">👨‍👩‍👧</span><span class="n">Familias de palabras</span></a>
   </div>`;
   Avatar.mount();
+  $('#sync').onclick=()=>{sfx.tap();Sync.settings()};
   $$('button.subj').forEach(b=>b.onclick=()=>{ac();sfx.tap();b.dataset.s==='abc'?abcBoard():start(b.dataset.s)});
   lula(hoy?'¡Hola Luciana! Elegí qué querés practicar.':'¡Hola Luciana! ¿Hacemos la tarea del día?');
   window.scrollTo(0,0);
@@ -350,8 +352,10 @@ function show(){
     cual:abcHear,minus:abcCase,sigue:abcNext,ordenabc:abcOrder})[ex.kind](ex);
 }
 // Respuesta correcta: estrella si salió al primer intento y sin ayuda
+// Cada respuesta queda anotada en la planilla (si está conectada)
+const recEx=(ex,ok,msg)=>Sync.rec(`Primer grado · ${(SUBJ[ex.subj]||{}).t||ex.subj}`,ok,`${($('.ask')||{}).textContent||ex.kind}${ok?'':' → '+msg}`,S.stars+R.stars);
 async function right(ex,msg){
-  const t=tok;sfx.ok();confetti(8);
+  const t=tok;sfx.ok();confetti(8);recEx(ex,ex.tries===0,'');
   if(ex.tries===0&&!ex.helped){R.stars++;R.good++}else if(ex.tries===0)R.good++;
   $$('.opt,.tile,.help').forEach(b=>b.disabled=true);
   await lula(msg||pick(['¡Muy bien!','¡Excelente!','¡Genial, Luciana!','¡Eso es!']));
@@ -359,7 +363,7 @@ async function right(ex,msg){
   await wait(250);if(t!==tok)return;
   R.i++;R.i<R.list.length?show():finish();
 }
-function wrong(ex,btn,msg){ex.tries++;sfx.no();if(btn){btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no')}lula(`¡Probá de nuevo! ${msg}`)}
+function wrong(ex,btn,msg){if(!ex.tries)recEx(ex,false,msg);ex.tries++;sfx.no();if(btn){btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no')}lula(`¡Probá de nuevo! ${msg}`)}
 function finish(){
   const s=R.s;tok++;
   S.stars+=R.stars;let up='';
@@ -1036,6 +1040,9 @@ function traceView(ex){
   $('#ok').onclick=()=>right(ex,name?'¡Qué lindo escribiste tu nombre!':`¡Muy bien! Escribiste ${t.toLowerCase()}.`);
 }
 
+Sync.init('primergrado',{get:()=>S,score:d=>+d.stars||0,
+  set:d=>{S=Object.assign(S,d,{lv:Object.assign(S.lv,d.lv||{})});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
+  onLoad:()=>{if(!R||!app.querySelector('.card')){home();lula('¡Recuperé tus avances de la planilla!')}}});
 home();
 </script>
 </body>
