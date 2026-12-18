@@ -173,6 +173,9 @@ main{max-width:620px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14
 .bubble{pointer-events:auto;flex:1;min-height:48px;max-height:96px;overflow:auto;background:#fff;border:3px solid var(--ink);border-radius:18px 18px 18px 4px;padding:6px 12px;font-family:var(--f-read);font-weight:400;font-size:18px;line-height:1.25}
 @media (max-height:640px){.pic{font-size:72px}.opt{min-height:78px}.word{font-size:46px}.eq{font-size:44px}.head img{height:100px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Todo en MAYÚSCULAS (las letras que Luciana conoce mejor) */
+body{text-transform:uppercase}button,a{text-transform:inherit}
+input,textarea,.keepcase,.abc,.abc-big{text-transform:none}
 </style>
 </head>
 <body>
@@ -643,7 +646,7 @@ function abcCase(ex){
   const l=nextOf('abm',ABC),rest=shuffle(ABC.filter(x=>x!==l)),near=ex.lv>1?[...(CONF[l]||'')]:[];
   const low=x=>x.toLowerCase(),opts=shuffle([l,...[...new Set([...near,...rest])].slice(0,2)]),up=ex.lv===3&&Math.random()<.5;
   const a=up?low:x=>x,b=up?x=>x:low,q=up?'mayúscula':'minúscula';
-  frame(`<p class="ask">Buscá la ${q}</p><div class="big-letter">${a(l)}</div>${abcOpts(opts.map(b))}`);
+  frame(`<p class="ask">Buscá la ${q}</p><div class="keepcase"><div class="big-letter">${a(l)}</div>${abcOpts(opts.map(b))}</div>`);
   lula(`Esta es la ${an(l)}. ¿Cuál es su ${q}?`);
   $$('.opt').forEach(x=>x.onclick=()=>{
     if(x.dataset.l===b(l)){x.classList.add('good');return right(ex,`¡Sí! Es la ${an(l)}.`)}
